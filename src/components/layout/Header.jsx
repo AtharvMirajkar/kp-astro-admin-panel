@@ -3,9 +3,13 @@ import { Menu, Bell, Settings } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 
 const routeTitles = {
-  '/dashboard': { title: 'Dashboard', sub: 'Overview & analytics' },
-  '/admins': { title: 'Admin Management', sub: 'Manage roles & permissions' },
-  '/profile': { title: 'My Profile', sub: 'Account settings' },
+  '/dashboard':     { title: 'Dashboard',          sub: 'Overview & analytics' },
+  '/admins':        { title: 'Admin Management',   sub: 'Manage roles & permissions' },
+  '/notifications': { title: 'Notifications',      sub: 'Send push notifications to users' },
+  '/horoscope':     { title: 'Daily Horoscope',    sub: 'Manage & scrape zodiac readings' },
+  '/health-data':   { title: 'Health Astrology',   sub: 'Rashi + Lagna health readings' },
+  '/users':         { title: 'App Users',          sub: 'Registered user birth details' },
+  '/profile':       { title: 'My Profile',         sub: 'Account settings' },
 }
 
 export default function Header({ onMenuClick }) {

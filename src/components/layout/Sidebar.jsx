@@ -2,19 +2,43 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { clsx } from 'clsx'
 import {
   LayoutDashboard, Users, UserCircle, LogOut, X,
-  Shield, Sparkles, ChevronRight
+  Shield, Sparkles, ChevronRight, Bell, Star, Heart, UsersRound
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import toast from 'react-hot-toast'
 
-const navItems = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/admins', label: 'Admin Management', icon: Users, superAdminOnly: true },
-  { to: '/profile', label: 'My Profile', icon: UserCircle },
+const navGroups = [
+  {
+    label: 'Overview',
+    items: [
+      { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    ],
+  },
+  {
+    label: 'App Content',
+    items: [
+      { to: '/horoscope',   label: 'Horoscope',      icon: Star,         perm: 'manageHoroscope' },
+      { to: '/health-data', label: 'Health Data',     icon: Heart,        perm: 'manageHealthData' },
+      { to: '/notifications', label: 'Notifications', icon: Bell,         perm: 'manageNotifications' },
+    ],
+  },
+  {
+    label: 'Users',
+    items: [
+      { to: '/users',   label: 'App Users',        icon: UsersRound,   perm: 'manageUsers' },
+      { to: '/admins',  label: 'Admin Accounts',   icon: Users,        superAdminOnly: true },
+    ],
+  },
+  {
+    label: 'Account',
+    items: [
+      { to: '/profile', label: 'My Profile', icon: UserCircle },
+    ],
+  },
 ]
 
 export default function Sidebar({ open, onClose }) {
-  const { admin, logout, isSuperAdmin } = useAuth()
+  const { admin, logout, isSuperAdmin, hasPermission } = useAuth()
   const navigate = useNavigate()
 
   const handleLogout = () => {
@@ -22,10 +46,6 @@ export default function Sidebar({ open, onClose }) {
     toast.success('Logged out successfully')
     navigate('/login')
   }
-
-  const visibleNav = navItems.filter(
-    (item) => !item.superAdminOnly || isSuperAdmin
-  )
 
   return (
     <aside
@@ -56,30 +76,44 @@ export default function Sidebar({ open, onClose }) {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto p-3 space-y-0.5">
-        <p className="text-xs font-semibold text-ink-600 uppercase tracking-wider px-3 py-2 mt-1">
-          Menu
-        </p>
-        {visibleNav.map(({ to, label, icon: Icon }) => (
-          <NavLink
-            key={to}
-            to={to}
-            onClick={onClose}
-            className={({ isActive }) =>
-              clsx('sidebar-item group', isActive && 'sidebar-item-active')
-            }
-          >
-            {({ isActive }) => (
-              <>
-                <Icon size={18} className="flex-shrink-0" />
-                <span className="flex-1">{label}</span>
-                {isActive && (
-                  <ChevronRight size={14} className="text-accent-500 flex-shrink-0" />
-                )}
-              </>
-            )}
-          </NavLink>
-        ))}
+      <nav className="flex-1 overflow-y-auto p-3 space-y-4">
+        {navGroups.map(({ label, items }) => {
+          const visible = items.filter(item => {
+            if (item.superAdminOnly) return isSuperAdmin
+            if (item.perm) return isSuperAdmin || hasPermission(item.perm)
+            return true
+          })
+          if (!visible.length) return null
+          return (
+            <div key={label}>
+              <p className="text-xs font-semibold text-ink-600 uppercase tracking-wider px-3 py-1 mb-0.5">
+                {label}
+              </p>
+              <div className="space-y-0.5">
+                {visible.map(({ to, label: itemLabel, icon: Icon }) => (
+                  <NavLink
+                    key={to}
+                    to={to}
+                    onClick={onClose}
+                    className={({ isActive }) =>
+                      clsx('sidebar-item group', isActive && 'sidebar-item-active')
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        <Icon size={18} className="flex-shrink-0" />
+                        <span className="flex-1">{itemLabel}</span>
+                        {isActive && (
+                          <ChevronRight size={14} className="text-accent-500 flex-shrink-0" />
+                        )}
+                      </>
+                    )}
+                  </NavLink>
+                ))}
+              </div>
+            </div>
+          )
+        })}
       </nav>
 
       {/* User footer */}

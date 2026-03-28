@@ -14,6 +14,10 @@ import DashboardPage from './pages/DashboardPage'
 import AdminsPage from './pages/AdminsPage'
 import ProfilePage from './pages/ProfilePage'
 import NotFoundPage from './pages/NotFoundPage'
+import NotificationsPage from './pages/NotificationsPage'
+import HoroscopePage from './pages/HoroscopePage'
+import HealthDataPage from './pages/HealthDataPage'
+import UsersPage from './pages/UsersPage'
 
 export default function App() {
   return (
@@ -32,6 +36,10 @@ export default function App() {
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/admins" element={<AdminsPage />} />
+            <Route path="/notifications" element={<NotificationsPage />} />
+            <Route path="/horoscope" element={<HoroscopePage />} />
+            <Route path="/health-data" element={<HealthDataPage />} />
+            <Route path="/users" element={<UsersPage />} />
             <Route path="/profile" element={<ProfilePage />} />
           </Route>
         </Route>

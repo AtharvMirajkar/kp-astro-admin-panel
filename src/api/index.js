@@ -97,4 +97,42 @@ export const adminAPI = {
   updatePermissions: (id, data) => api.patch(`/admin/auth/admins/${id}/permissions`, data),
 }
 
+// ── Notifications API ─────────────────────────────────────────────────────────
+export const notificationAPI = {
+  getTypes: () => api.get('/notifications/types'),
+  sendToDevice: (data) => api.post('/notifications/send', data),
+  sendToUser: (data) => api.post('/notifications/send-to-user', data),
+  broadcast: (data) => api.post('/notifications/broadcast', data),
+  sendDailyHoroscope: () => api.post('/notifications/daily-horoscope'),
+}
+
+// ── Daily Horoscope API ───────────────────────────────────────────────────────
+export const horoscopeAPI = {
+  getSigns: () => api.get('/horoscope/signs'),
+  getToday: (date) => api.get('/horoscope/today', { params: date ? { date } : {} }),
+  getBySign: (sign, date) => api.get(`/horoscope/${sign}`, { params: date ? { date } : {} }),
+  getHistory: (sign, days) => api.get(`/horoscope/${sign}/history`, { params: { days } }),
+  scrapeAll: () => api.post('/horoscope/scrape/all'),
+  scrapeSign: (sign) => api.post(`/horoscope/scrape/${sign}`),
+}
+
+// ── Health Astrology API ──────────────────────────────────────────────────────
+export const healthAPI = {
+  getReading: (params) => api.get('/health-astrology/reading', { params }),
+  getCombinations: (language) => api.get('/health-astrology/combinations', { params: { language } }),
+  getByRashi: (rashi, language) => api.get(`/health-astrology/rashi/${rashi}`, { params: { language } }),
+  seed: () => api.post('/health-astrology/seed'),
+  upsert: (data) => api.post('/health-astrology/upsert', data),
+}
+
+// ── Users (App Users) API ─────────────────────────────────────────────────────
+export const usersAPI = {
+  getAll: (params) => api.get('/users', { params }),
+  getById: (id) => api.get(`/users/${id}`),
+  create: (data) => api.post('/users', data),
+  update: (id, data) => api.put(`/users/${id}`, data),
+  delete: (id) => api.delete(`/users/${id}`),
+  updateFcmToken: (data) => api.patch('/users/fcm-token', data),
+}
+
 export default api

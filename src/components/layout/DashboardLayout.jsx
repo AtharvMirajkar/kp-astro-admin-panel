@@ -7,11 +7,12 @@ export default function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   return (
-    <div className="min-h-screen bg-ink-950 flex">
+    <div className="min-h-screen flex" style={{ background: 'var(--bg-base)' }}>
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-black/60 z-20 lg:hidden"
+          className="fixed inset-0 z-20 lg:hidden backdrop-blur-sm"
+          style={{ background: 'rgba(0,0,0,0.45)' }}
           onClick={() => setSidebarOpen(false)}
         />
       )}

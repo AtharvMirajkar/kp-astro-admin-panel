@@ -6,10 +6,10 @@ import FormField from '../common/FormField'
 
 const PERMISSIONS = [
   { key: 'manageNotifications', label: 'Manage Notifications', desc: 'Create and send push notifications' },
-  { key: 'manageHoroscope', label: 'Manage Horoscope', desc: 'Edit daily horoscope content' },
-  { key: 'manageHealthData', label: 'Manage Health Data', desc: 'Update health astrology data' },
-  { key: 'manageUsers', label: 'Manage Users', desc: 'View and manage app users' },
-  { key: 'manageAdmins', label: 'Manage Admins', desc: 'Create and manage admin accounts' },
+  { key: 'manageHoroscope',     label: 'Manage Horoscope',     desc: 'Edit daily horoscope content' },
+  { key: 'manageHealthData',    label: 'Manage Health Data',   desc: 'Update health astrology data' },
+  { key: 'manageUsers',         label: 'Manage Users',         desc: 'View and manage app users' },
+  { key: 'manageAdmins',        label: 'Manage Admins',        desc: 'Create and manage admin accounts' },
 ]
 
 export default function PermissionsModal({ open, onClose, admin, onSuccess }) {
@@ -18,15 +18,10 @@ export default function PermissionsModal({ open, onClose, admin, onSuccess }) {
   const [perms, setPerms] = useState({})
 
   useEffect(() => {
-    if (admin) {
-      setRole(admin.role)
-      setPerms({ ...admin.permissions })
-    }
+    if (admin) { setRole(admin.role); setPerms({ ...admin.permissions }) }
   }, [admin])
 
-  const togglePerm = (key) => {
-    setPerms(prev => ({ ...prev, [key]: !prev[key] }))
-  }
+  const togglePerm = (key) => setPerms(prev => ({ ...prev, [key]: !prev[key] }))
 
   const handleSave = async () => {
     setLoading(true)
@@ -35,13 +30,10 @@ export default function PermissionsModal({ open, onClose, admin, onSuccess }) {
       if (role !== 'superadmin') payload.permissions = perms
       await adminAPI.updatePermissions(admin.id, payload)
       toast.success('Permissions updated!')
-      onSuccess?.()
-      onClose()
+      onSuccess?.(); onClose()
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Failed to update permissions')
-    } finally {
-      setLoading(false)
-    }
+    } finally { setLoading(false) }
   }
 
   if (!admin) return null
@@ -50,22 +42,18 @@ export default function PermissionsModal({ open, onClose, admin, onSuccess }) {
     <Modal open={open} onClose={onClose} title="Edit Role & Permissions" size="md">
       <div className="space-y-5">
         {/* Admin info */}
-        <div className="flex items-center gap-3 p-3 bg-ink-900/50 rounded-xl border border-ink-800">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-accent-500/40 to-accent-700/40 flex items-center justify-center font-bold text-accent-200">
+        <div className="flex items-center gap-3 p-3 rounded-xl" style={{ background: 'var(--bg-surface-2)', border: '1px solid var(--border)' }}>
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-accent-500/30 to-accent-700/30 flex items-center justify-center font-bold text-accent-400">
             {admin.name.charAt(0).toUpperCase()}
           </div>
           <div>
-            <p className="text-sm font-semibold text-ink-200">{admin.name}</p>
-            <p className="text-xs text-ink-500">{admin.email}</p>
+            <p className="text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>{admin.name}</p>
+            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{admin.email}</p>
           </div>
         </div>
 
         <FormField label="Role">
-          <select
-            value={role}
-            onChange={e => setRole(e.target.value)}
-            className="input-field"
-          >
+          <select value={role} onChange={e => setRole(e.target.value)} className="input-field">
             <option value="admin">Admin</option>
             <option value="editor">Editor</option>
             <option value="superadmin">Superadmin</option>
@@ -76,23 +64,26 @@ export default function PermissionsModal({ open, onClose, admin, onSuccess }) {
           <FormField label="Permissions">
             <div className="space-y-2">
               {PERMISSIONS.map(({ key, label, desc }) => (
-                <label key={key} className="flex items-start gap-3 p-3 rounded-xl bg-ink-900/50 border border-ink-800 cursor-pointer hover:border-ink-700 transition-colors group">
-                  <div className="mt-0.5">
-                    <button
-                      type="button"
-                      onClick={() => togglePerm(key)}
-                      className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${
-                        perms[key]
-                          ? 'bg-accent-500 border-accent-500 text-white'
-                          : 'border-ink-700 bg-ink-800 text-transparent'
-                      }`}
-                    >
-                      ✓
-                    </button>
-                  </div>
+                <label
+                  key={key}
+                  className="flex items-start gap-3 p-3 rounded-xl cursor-pointer transition-colors"
+                  style={{ background: 'var(--bg-surface-2)', border: '1px solid var(--border)' }}
+                  onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--border-strong)'}
+                  onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--border)'}
+                >
+                  <button
+                    type="button"
+                    onClick={() => togglePerm(key)}
+                    className="w-5 h-5 rounded border-2 flex items-center justify-center transition-all mt-0.5 flex-shrink-0"
+                    style={{
+                      background: perms[key] ? '#3a5eff' : 'var(--bg-surface-3)',
+                      borderColor: perms[key] ? '#3a5eff' : 'var(--border)',
+                      color: perms[key] ? '#fff' : 'transparent',
+                    }}
+                  >✓</button>
                   <div>
-                    <p className="text-sm font-medium text-ink-200 group-hover:text-ink-100 transition-colors">{label}</p>
-                    <p className="text-xs text-ink-500">{desc}</p>
+                    <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>{label}</p>
+                    <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{desc}</p>
                   </div>
                 </label>
               ))}
@@ -101,7 +92,7 @@ export default function PermissionsModal({ open, onClose, admin, onSuccess }) {
         )}
 
         {role === 'superadmin' && (
-          <div className="p-3 bg-amber-500/5 border border-amber-500/20 rounded-xl text-xs text-amber-400">
+          <div className="p-3 rounded-xl text-xs" style={{ background: 'rgba(251,191,36,0.07)', border: '1px solid rgba(251,191,36,0.22)', color: '#fbbf24' }}>
             ⚠ Superadmin has all permissions automatically granted.
           </div>
         )}

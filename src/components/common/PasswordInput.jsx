@@ -20,7 +20,8 @@ const PasswordInput = forwardRef(({ className, error, ...props }, ref) => {
       <button
         type="button"
         onClick={() => setShow(!show)}
-        className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-500 hover:text-ink-300 transition-colors p-0.5"
+        className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 transition-colors"
+        style={{ color: "var(--text-muted)" }}
         tabIndex={-1}
       >
         {show ? <EyeOff size={16} /> : <Eye size={16} />}

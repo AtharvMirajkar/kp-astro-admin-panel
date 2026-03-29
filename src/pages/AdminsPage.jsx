@@ -1,7 +1,10 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Navigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { UserPlus, Search, Filter, MoreVertical, ShieldCheck, ShieldOff, Settings2, Users } from 'lucide-react'
+import {
+  UserPlus, Search, MoreVertical, ShieldCheck,
+  ShieldOff, Settings2, Users
+} from 'lucide-react'
 import { adminAPI } from '../api'
 import { useAuth } from '../context/AuthContext'
 import Badge from '../components/common/Badge'
@@ -23,34 +26,39 @@ function ActionMenu({ admin: a, onToggle, onPermissions, currentAdminId }) {
     <div className="relative">
       <button
         onClick={() => setOpen(!open)}
-        className="p-1.5 rounded-lg text-ink-500 hover:text-ink-300 hover:bg-ink-800 transition-colors"
+        className="p-1.5 rounded-lg transition-colors"
+        style={{ color: 'var(--text-muted)' }}
+        onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-surface-3)'; e.currentTarget.style.color = 'var(--text-secondary)' }}
+        onMouseLeave={e => { e.currentTarget.style.background = ''; e.currentTarget.style.color = 'var(--text-muted)' }}
       >
         <MoreVertical size={16} />
       </button>
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 top-8 z-20 w-48 glass-card shadow-xl shadow-black/40 py-1 animate-slide-up">
+          <div
+            className="absolute right-0 top-8 z-20 w-48 glass-card py-1 animate-slide-up"
+            style={{ boxShadow: 'var(--shadow-modal)' }}
+          >
             <button
               onClick={() => { onPermissions(a); setOpen(false) }}
-              className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-ink-300 hover:text-ink-100 hover:bg-ink-800/80 transition-colors"
+              className="w-full flex items-center gap-2.5 px-3 py-2 text-sm transition-colors"
+              style={{ color: 'var(--text-secondary)' }}
+              onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-surface-3)' }}
+              onMouseLeave={e => { e.currentTarget.style.background = '' }}
             >
-              <Settings2 size={15} className="text-accent-400" />
+              <Settings2 size={15} className="text-accent-500" />
               Edit Permissions
             </button>
             {!isSelf && (
               <button
                 onClick={() => { onToggle(a); setOpen(false) }}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm transition-colors ${
-                  a.isActive
-                    ? 'text-rose-400 hover:text-rose-300 hover:bg-rose-500/10'
-                    : 'text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10'
-                }`}
+                className="w-full flex items-center gap-2.5 px-3 py-2 text-sm transition-colors"
+                style={{ color: a.isActive ? '#f43f5e' : '#10b981' }}
+                onMouseEnter={e => { e.currentTarget.style.background = a.isActive ? 'rgba(244,63,94,0.08)' : 'rgba(16,185,129,0.08)' }}
+                onMouseLeave={e => { e.currentTarget.style.background = '' }}
               >
-                {a.isActive
-                  ? <><ShieldOff size={15} /> Deactivate</>
-                  : <><ShieldCheck size={15} /> Activate</>
-                }
+                {a.isActive ? <><ShieldOff size={15} /> Deactivate</> : <><ShieldCheck size={15} /> Activate</>}
               </button>
             )}
           </div>
@@ -62,18 +70,13 @@ function ActionMenu({ admin: a, onToggle, onPermissions, currentAdminId }) {
 
 export default function AdminsPage() {
   const { admin: currentAdmin, isSuperAdmin } = useAuth()
-
   const [admins, setAdmins] = useState([])
   const [pagination, setPagination] = useState({ total: 0, page: 1, totalPages: 1 })
   const [loading, setLoading] = useState(true)
-
-  // Filters
   const [search, setSearch] = useState('')
   const [roleFilter, setRoleFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [page, setPage] = useState(1)
-
-  // Modals
   const [registerOpen, setRegisterOpen] = useState(false)
   const [permAdmin, setPermAdmin] = useState(null)
   const [toggleTarget, setToggleTarget] = useState(null)
@@ -90,11 +93,8 @@ export default function AdminsPage() {
       const { data } = await adminAPI.listAdmins(params)
       setAdmins(data.data)
       setPagination(data.pagination)
-    } catch {
-      toast.error('Failed to load admins')
-    } finally {
-      setLoading(false)
-    }
+    } catch { toast.error('Failed to load admins') }
+    finally { setLoading(false) }
   }, [page, roleFilter, statusFilter])
 
   useEffect(() => { fetchAdmins() }, [fetchAdmins])
@@ -109,12 +109,9 @@ export default function AdminsPage() {
       fetchAdmins()
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Failed to update status')
-    } finally {
-      setToggleLoading(false)
-    }
+    } finally { setToggleLoading(false) }
   }
 
-  // Client-side search filter
   const filtered = search
     ? admins.filter(a =>
         a.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -127,8 +124,8 @@ export default function AdminsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
         <div>
-          <h2 className="text-lg font-bold text-ink-100">Admin Accounts</h2>
-          <p className="text-sm text-ink-500">
+          <h2 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>Admin Accounts</h2>
+          <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
             {pagination.total} total account{pagination.total !== 1 ? 's' : ''}
           </p>
         </div>
@@ -141,7 +138,7 @@ export default function AdminsPage() {
       <div className="glass-card p-4">
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
-            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-500" />
+            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-muted)' }} />
             <input
               type="text"
               placeholder="Search by name or email..."
@@ -177,9 +174,7 @@ export default function AdminsPage() {
       {/* Table */}
       <div className="glass-card overflow-hidden">
         {loading ? (
-          <div className="flex items-center justify-center py-16">
-            <Spinner size="lg" />
-          </div>
+          <div className="flex items-center justify-center py-16"><Spinner size="lg" /></div>
         ) : filtered.length === 0 ? (
           <EmptyState
             icon={Users}
@@ -195,7 +190,7 @@ export default function AdminsPage() {
           <>
             <div className="overflow-x-auto">
               <table className="w-full">
-                <thead className="bg-ink-900/60">
+                <thead>
                   <tr>
                     <th className="table-th">Admin</th>
                     <th className="table-th">Role</th>
@@ -207,61 +202,59 @@ export default function AdminsPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filtered.map((a) => (
+                  {filtered.map(a => (
                     <tr key={a.id} className="table-row">
                       <td className="table-td">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-accent-500/30 to-accent-700/30 flex items-center justify-center text-sm font-bold text-accent-300 flex-shrink-0">
+                          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-accent-500/25 to-accent-700/25 flex items-center justify-center text-sm font-bold text-accent-400 flex-shrink-0">
                             {a.name.charAt(0).toUpperCase()}
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
-                              <p className="text-sm font-semibold text-ink-200 truncate">{a.name}</p>
-                              {a.id === currentAdmin?.id && (
-                                <Badge variant="blue" className="text-xs">You</Badge>
-                              )}
+                              <p className="text-sm font-semibold truncate" style={{ color: 'var(--text-secondary)' }}>{a.name}</p>
+                              {a.id === currentAdmin?.id && <Badge variant="blue" className="text-xs">You</Badge>}
                             </div>
-                            <p className="text-xs text-ink-500 truncate">{a.email}</p>
+                            <p className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>{a.email}</p>
                           </div>
                         </div>
                       </td>
                       <td className="table-td">
-                        <Badge variant={ROLE_BADGE[a.role] || 'gray'} className="capitalize">
-                          {a.role}
-                        </Badge>
+                        <Badge variant={ROLE_BADGE[a.role] || 'gray'} className="capitalize">{a.role}</Badge>
                       </td>
                       <td className="table-td">
                         <div className="flex items-center gap-1.5">
-                          <div className={`w-1.5 h-1.5 rounded-full ${a.isActive ? 'bg-emerald-400' : 'bg-rose-400'}`} />
-                          <Badge variant={a.isActive ? 'green' : 'red'}>
-                            {a.isActive ? 'Active' : 'Inactive'}
-                          </Badge>
+                          <div className="w-1.5 h-1.5 rounded-full" style={{ background: a.isActive ? '#34d399' : '#fb7185' }} />
+                          <Badge variant={a.isActive ? 'green' : 'red'}>{a.isActive ? 'Active' : 'Inactive'}</Badge>
                         </div>
                       </td>
                       <td className="table-td hidden md:table-cell">
                         <div className="flex flex-wrap gap-1">
-                          {Object.entries(a.permissions || {})
-                            .filter(([, v]) => v)
-                            .slice(0, 2)
-                            .map(([k]) => (
-                              <span key={k} className="text-xs bg-ink-800 text-ink-400 px-2 py-0.5 rounded-md">
-                                {k.replace('manage', '')}
-                              </span>
-                            ))}
+                          {Object.entries(a.permissions || {}).filter(([, v]) => v).slice(0, 2).map(([k]) => (
+                            <span
+                              key={k}
+                              className="text-xs px-2 py-0.5 rounded-md"
+                              style={{ background: 'var(--bg-surface-3)', color: 'var(--text-muted)' }}
+                            >
+                              {k.replace('manage', '')}
+                            </span>
+                          ))}
                           {Object.values(a.permissions || {}).filter(Boolean).length > 2 && (
-                            <span className="text-xs bg-ink-800 text-ink-500 px-2 py-0.5 rounded-md">
+                            <span
+                              className="text-xs px-2 py-0.5 rounded-md"
+                              style={{ background: 'var(--bg-surface-3)', color: 'var(--text-muted)' }}
+                            >
                               +{Object.values(a.permissions || {}).filter(Boolean).length - 2}
                             </span>
                           )}
                           {a.role === 'superadmin' && (
-                            <span className="text-xs bg-accent-500/10 text-accent-400 px-2 py-0.5 rounded-md">All</span>
+                            <span className="text-xs px-2 py-0.5 rounded-md bg-accent-500/10 text-accent-400">All</span>
                           )}
                         </div>
                       </td>
-                      <td className="table-td hidden lg:table-cell text-ink-500 text-xs">
+                      <td className="table-td hidden lg:table-cell text-xs" style={{ color: 'var(--text-muted)' }}>
                         {a.lastLoginAt ? new Date(a.lastLoginAt).toLocaleDateString() : '—'}
                       </td>
-                      <td className="table-td hidden lg:table-cell text-ink-500 text-xs">
+                      <td className="table-td hidden lg:table-cell text-xs" style={{ color: 'var(--text-muted)' }}>
                         {new Date(a.createdAt).toLocaleDateString()}
                       </td>
                       <td className="table-td">
@@ -277,29 +270,13 @@ export default function AdminsPage() {
                 </tbody>
               </table>
             </div>
-            <Pagination
-              page={pagination.page}
-              totalPages={pagination.totalPages}
-              total={pagination.total}
-              limit={LIMIT}
-              onPageChange={setPage}
-            />
+            <Pagination page={pagination.page} totalPages={pagination.totalPages} total={pagination.total} limit={LIMIT} onPageChange={setPage} />
           </>
         )}
       </div>
 
-      {/* Modals */}
-      <RegisterAdminModal
-        open={registerOpen}
-        onClose={() => setRegisterOpen(false)}
-        onSuccess={fetchAdmins}
-      />
-      <PermissionsModal
-        open={!!permAdmin}
-        onClose={() => setPermAdmin(null)}
-        admin={permAdmin}
-        onSuccess={fetchAdmins}
-      />
+      <RegisterAdminModal open={registerOpen} onClose={() => setRegisterOpen(false)} onSuccess={fetchAdmins} />
+      <PermissionsModal open={!!permAdmin} onClose={() => setPermAdmin(null)} admin={permAdmin} onSuccess={fetchAdmins} />
       <ConfirmDialog
         open={!!toggleTarget}
         onClose={() => setToggleTarget(null)}

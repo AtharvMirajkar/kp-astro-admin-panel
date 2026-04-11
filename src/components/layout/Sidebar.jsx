@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { clsx } from 'clsx'
 import {
@@ -42,10 +43,19 @@ export default function Sidebar({ open, onClose }) {
   const { admin, logout, isSuperAdmin, hasPermission } = useAuth()
   const navigate = useNavigate()
 
-  const handleLogout = () => {
-    logout()
-    toast.success('Logged out successfully')
-    navigate('/login')
+  const [loggingOut, setLoggingOut] = useState(false)
+
+  const handleLogout = async () => {
+    setLoggingOut(true)
+    try {
+      await logout()
+      toast.success('Logged out successfully')
+      navigate('/login')
+    } catch {
+      navigate('/login')
+    } finally {
+      setLoggingOut(false)
+    }
   }
 
   return (
@@ -162,13 +172,14 @@ export default function Sidebar({ open, onClose }) {
         {/* Logout */}
         <button
           onClick={handleLogout}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150"
+          disabled={loggingOut}
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 disabled:opacity-50"
           style={{ color: '#f43f5e' }}
-          onMouseEnter={e => { e.currentTarget.style.background = 'rgba(244,63,94,0.08)' }}
+          onMouseEnter={e => { if (!loggingOut) e.currentTarget.style.background = 'rgba(244,63,94,0.08)' }}
           onMouseLeave={e => { e.currentTarget.style.background = '' }}
         >
-          <LogOut size={18} />
-          <span>Log out</span>
+          <LogOut size={18} className={loggingOut ? 'animate-spin' : ''} />
+          <span>{loggingOut ? 'Logging out…' : 'Log out'}</span>
         </button>
       </div>
     </aside>

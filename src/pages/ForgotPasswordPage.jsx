@@ -9,7 +9,7 @@ import FormField from '../components/common/FormField'
 
 export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false)
-  const [sent, setSent] = useState(false)
+  const [sent, setSent]       = useState(false)
   const { register, handleSubmit, formState: { errors } } = useForm()
 
   const onSubmit = async ({ email }) => {
@@ -31,8 +31,9 @@ export default function ForgotPasswordPage() {
           <div className="w-14 h-14 rounded-full bg-emerald-500/15 flex items-center justify-center mx-auto mb-4">
             <CheckCircle size={26} className="text-emerald-400" />
           </div>
-          <p className="text-sm text-ink-400 mb-6">
-            We've sent a password reset link to your email address. The link is valid for <span className="text-ink-200 font-medium">15 minutes</span>.
+          <p className="text-sm mb-6" style={{ color: 'var(--text-muted)' }}>
+            We've sent a password reset link to your email address. The link is valid for{' '}
+            <span className="font-semibold" style={{ color: 'var(--text-secondary)' }}>15 minutes</span>.
           </p>
           <Link to="/login" className="btn-secondary w-full">
             <ArrowLeft size={16} /> Back to login
@@ -50,14 +51,18 @@ export default function ForgotPasswordPage() {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <FormField label="Email address" error={errors.email?.message}>
           <div className="relative">
-            <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-500" />
+            <Mail
+              size={16}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              style={{ color: 'var(--text-muted)' }}
+            />
             <input
               type="email"
               placeholder="admin@example.com"
               className={`input-field pl-10 ${errors.email ? 'input-field-error' : ''}`}
               {...register('email', {
                 required: 'Email is required',
-                pattern: { value: /^\S+@\S+\.\S+$/, message: 'Enter a valid email' }
+                pattern: { value: /^\S+@\S+\.\S+$/, message: 'Enter a valid email' },
               })}
             />
           </div>
@@ -67,9 +72,11 @@ export default function ForgotPasswordPage() {
           {loading ? (
             <span className="flex items-center gap-2">
               <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              Sending...
+              Sending…
             </span>
-          ) : 'Send Reset Link'}
+          ) : (
+            'Send Reset Link'
+          )}
         </button>
 
         <Link to="/login" className="btn-ghost w-full text-sm">
